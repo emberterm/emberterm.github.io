@@ -1,28 +1,45 @@
 ---
 import Mark from './Mark.astro';
 import { REPO_URL } from '../release';
+
+interface Props { docs?: boolean }
+const { docs = false } = Astro.props;
 ---
-<header>
-  <a class="logo" href="#top" aria-label="EmberTerm">
-    <Mark size={36} />
-    <svg class="name" viewBox="0 -10.5 211 33" fill="none" stroke-width="5" aria-hidden="true">
-      <path stroke="var(--text)" d="M3 11H17V6L13 2H7L3 6V16L7 20H16M26 22.5V2M26 6L30 2H34L38 6V22.5M38 6L42 2H46L50 6V22.5M59 -8V20H69L73 16V6L69 2H59M82 11H96V6L92 2H86L82 6V16L86 20H95M105 22.5V2M105 7L110 2H116" />
-      <path stroke="var(--dim)" d="M125 -5V16L129 20H134M119 2H134M141 11H155V6L151 2H145L141 6V16L145 20H154M164 22.5V2M164 7L169 2H175M181 22.5V2M181 6L185 2H189L193 6V22.5M193 6L197 2H201L205 6V22.5" />
-    </svg>
-  </a>
-  <nav aria-label="Main">
-    <a href="#features">Features</a>
-    <a href="#themes">Themes</a>
-    <a href="#install">Install</a>
-    <a class="btn btn-s gh" href={REPO_URL}>GitHub</a>
-  </nav>
+<header class:list={{ docs }}>
+  <div class="bar">
+    <a class="logo" href="/" aria-label="EmberTerm home">
+      <Mark size={36} />
+      <svg class="name" viewBox="0 -10.5 211 33" fill="none" stroke-width="5" aria-hidden="true">
+        <path stroke="var(--text)" d="M3 11H17V6L13 2H7L3 6V16L7 20H16M26 22.5V2M26 6L30 2H34L38 6V22.5M38 6L42 2H46L50 6V22.5M59 -8V20H69L73 16V6L69 2H59M82 11H96V6L92 2H86L82 6V16L86 20H95M105 22.5V2M105 7L110 2H116" />
+        <path stroke="var(--muted)" d="M125 -5V16L129 20H134M119 2H134M141 11H155V6L151 2H145L141 6V16L145 20H154M164 22.5V2M164 7L169 2H175M181 22.5V2M181 6L185 2H189L193 6V22.5M193 6L197 2H201L205 6V22.5" />
+      </svg>
+    </a>
+    <nav aria-label="Main">
+      <a class="wide" href="/#features">Features</a>
+      <a class="wide" href="/#themes">Themes</a>
+      <a href="/#install">Install</a>
+      <a href="/docs/" aria-current={docs ? 'true' : undefined}>Docs</a>
+      <a href={REPO_URL}>GitHub</a>
+    </nav>
+  </div>
 </header>
 <style>
-  header { position: relative; max-width: var(--max); margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-  .logo { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-  .name { height: 24px; }
-  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500; }
-  nav a:not(.gh) { color: var(--muted); display: inline-flex; align-items: center; min-height: 44px; }
-  nav a:not(.gh):hover { color: var(--accent-hover); }
-  .gh { padding: 10px 16px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; }
+  .bar { max-width: var(--max); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .docs { border-bottom: 1px solid var(--line); }
+  .docs .bar { max-width: 1320px; }
+  .logo { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+  .name { height: 22px; }
+  .logo > :global(svg:first-child) { transition: transform 0.25s, filter 0.25s; }
+  .logo:hover > :global(svg:first-child) { transform: rotate(-12deg) scale(1.08); filter: drop-shadow(0 0 8px rgb(255 107 53 / 0.7)); }
+  nav { display: flex; gap: 4px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); font-size: 16px; font-weight: 500; text-decoration: none; }
+  nav a:hover { background: var(--surface); }
+  nav a[aria-current] { color: var(--link); font-weight: 600; }
+  @media (max-width: 720px) {
+    nav .wide { display: none; }
+    .bar { padding-inline: 16px; }
+    nav { gap: 0; }
+    nav a { padding: 0 9px; }
+  }
+  @media (max-width: 460px) { .name { display: none; } }
 </style>

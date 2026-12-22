@@ -1,0 +1,19 @@
+---
+import { shortcuts } from '../lib/content';
+---
+<section id="shortcuts" class="wrap section">
+  <h2 class="h2">Keys worth knowing</h2>
+  <p class="lead">On macOS, use Cmd in place of Ctrl. The docs have <a href="/docs/keyboard-shortcuts/">every shortcut</a>.</p>
+  <dl>
+    {shortcuts.map(([keys, action]) => (
+      <div><dt>{action}</dt><dd>{keys.map((k) => <kbd>{k}</kbd>)}</dd></div>
+    ))}
+  </dl>
+</section>
+<style>
+  dl { margin: 24px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 48px; }
+  dl div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  kbd { transition: transform 0.12s, box-shadow 0.12s; box-shadow: 0 2px 0 var(--line); }
+  dl div:hover kbd { transform: translateY(2px); box-shadow: 0 0 0 var(--line); }
+</style>

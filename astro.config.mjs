@@ -5,4 +5,6 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   output: 'static',
   site: 'https://emberterm.github.io',
+  // Code blocks in the docs are short commands and settings: plain text on the terminal color.
+  markdown: { syntaxHighlight: false },
 });
