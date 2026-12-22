@@ -29,13 +29,19 @@ export interface Theme {
 
 // Values come from packages/app/src/theme/themes in the emberterm repo.
 export const themes: Theme[] = [
-  { name: 'Ember Dark', bg: '#0d1117', fg: '#e6edf3', red: '#ff7b72', green: '#7ee787', yellow: '#d29922', blue: '#58a6ff', magenta: '#bc8cff', cyan: '#39c5cf' },
+  { name: 'Ember Dark', bg: '#16120f', fg: '#efe6dd', red: '#ff7a6b', green: '#9ccf7a', yellow: '#f0b24a', blue: '#7fb4ea', magenta: '#d79be0', cyan: '#72c7bd' },
   { name: 'Ember Light', bg: '#ffffff', fg: '#24292f', red: '#cf222e', green: '#116329', yellow: '#4d2d00', blue: '#0969da', magenta: '#8250df', cyan: '#1b7c83' },
   { name: 'Tokyo Night', bg: '#1a1b26', fg: '#a9b1d6', red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab' },
   { name: 'Catppuccin Mocha', bg: '#1e1e2e', fg: '#cdd6f4', red: '#f38ba8', green: '#a6e3a1', yellow: '#f9e2af', blue: '#89b4fa', magenta: '#f5c2e7', cyan: '#94e2d5' },
   { name: 'Dracula', bg: '#282a36', fg: '#f8f8f2', red: '#ff5555', green: '#50fa7b', yellow: '#f1fa8c', blue: '#bd93f9', magenta: '#ff79c6', cyan: '#8be9fd' },
-  { name: 'GitHub Dark', bg: '#0d1117', fg: '#c9d1d9', red: '#ff7b72', green: '#3fb950', yellow: '#d29922', blue: '#58a6ff', magenta: '#bc8cff', cyan: '#39c5cf' },
+  { name: 'GitHub Dark', bg: '#0d1117', fg: '#e6edf3', red: '#ff7b72', green: '#3fb950', yellow: '#d29922', blue: '#58a6ff', magenta: '#bc8cff', cyan: '#39c5cf' },
   { name: 'Solarized Dark', bg: '#002b36', fg: '#839496', red: '#dc322f', green: '#859900', yellow: '#b58900', blue: '#268bd2', magenta: '#d33682', cyan: '#2aa198' },
+  { name: 'Blueprint', bg: '#0c2d57', fg: '#eaf2ff', red: '#ff9b8f', green: '#9be8b0', yellow: '#ffd166', blue: '#8cc4ff', magenta: '#e0b3ff', cyan: '#7fe3f0' },
+  { name: 'Amber CRT', bg: '#170d02', fg: '#ffb648', red: '#ff7a45', green: '#d9b526', yellow: '#ffcf4d', blue: '#e0a066', magenta: '#ff9b7a', cyan: '#e8c48a' },
+  { name: 'Moss', bg: '#141c14', fg: '#dbe5cf', red: '#e58a6a', green: '#9ccc65', yellow: '#d9c25a', blue: '#83b5b0', magenta: '#cba0b8', cyan: '#7fcfa4' },
+  { name: 'Aubergine', bg: '#23122b', fg: '#f3e6f5', red: '#ff8096', green: '#b8f04a', yellow: '#ffc66b', blue: '#9db4ff', magenta: '#f08be0', cyan: '#6fe0d0' },
+  { name: 'Newsprint', bg: '#eceae4', fg: '#1f1e1b', red: '#b3261e', green: '#2f6130', yellow: '#775100', blue: '#1f4e8c', magenta: '#7a3480', cyan: '#14605f' },
+  { name: 'High Contrast', bg: '#000000', fg: '#ffffff', red: '#ff8080', green: '#5cff5c', yellow: '#ffd400', blue: '#8abaff', magenta: '#ff9cff', cyan: '#4dffff' },
 ];
 
 // Deterministic so server and client agree and there is no layout shift.
