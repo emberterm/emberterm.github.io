@@ -1,25 +1,48 @@
-// Copy is final (see design/Main.dc.html); edit text here, not in components.
-export const features = [
-  { n: '01', title: 'Session restore', body: "Closing and reopening brings back every tab, split, title and folder, plus each tab's last 10 commands. Press Up to recall them. Window size and position come back too." },
-  { n: '02', title: 'Splits', body: 'Side by side or stacked, with any shell in each pane.' },
-  { n: '03', title: 'Markdown preview', body: 'Ctrl+click a .md name in the output, or press Ctrl+Shift+M, to read the file rendered beside the terminal. It reloads when the file changes.' },
-  { n: '04', title: 'Tabs you can manage', body: 'Drag to reorder and Duplicate from the right-click menu. A dot marks a tab that is running a command or has new output, and closing a busy tab asks first.' },
-  { n: '05', title: 'Copy, paste, find', body: 'Ctrl+C with a selection, Ctrl+V, a right-click menu, and Ctrl+Shift+F to search the scrollback.' },
-  { n: '06', title: 'Command palette', body: 'Ctrl+Shift+P for tabs, profiles, splits, themes and the Markdown preview.' },
-  { n: '07', title: 'Status bar', body: 'Shell, folder, git branch and changes, size and clock at a glance.' },
-  { n: '08', title: 'Updates that ask first', body: 'Check for updates shows what changed in every release since yours, and installs only when you click Install. Downloads are verified against the project signing key.' },
+// Landing page copy. It follows the README of emberterm/emberterm: change both together.
+export const forYou = [
+  ['🔁', 'tired of a terminal that forgets your tabs, or fails to start after an update'],
+  ['🐚', 'using Git Bash, WSL, PowerShell and cmd side by side'],
+  ['🤖', 'running AI coding tools, and want to know when one is waiting for you'],
+  ['🪟', 'keeping a server, its logs and a shell in view in one tab'],
+  ['📖', 'reading Markdown files without leaving the terminal'],
+  ['🔒', 'careful about what your terminal sends, saves and lets programs do'],
 ];
 
-export const hood = [
-  { title: 'Clipboard is opt-in', body: 'Programs cannot set your clipboard unless you turn it on, so text from a hostile file or host cannot silently replace what you copied.' },
-  { title: 'Hardened git calls', body: 'The status bar runs git without repository locks or fsmonitor, and never in a network path or missing folder.' },
-  { title: 'Content Security Policy', body: 'The app window ships with a CSP. Markdown from a file is sanitized and remote images are not loaded, and profile ids are restricted so they cannot reach outside the profiles folder.' },
-  { title: 'Pinned release pipeline', body: 'Workflow actions are pinned to commit SHAs and kept current by Dependabot.' },
+export interface Feature { title: string; body: string; href?: string }
+
+export const tabs: Feature[] = [
+  { title: 'Session restore', body: 'Every tab, title and folder comes back, with its panes and their last 10 commands. Press Up.', href: '/docs/session-restore/' },
+  { title: 'A shell per tab', body: 'Git Bash, WSL, PowerShell or cmd on Windows, your login shell on macOS.', href: '/docs/settings/#profiles' },
+  { title: 'Split panes', body: 'As many per tab as fit, with the same shell and folder or another one.', href: '/docs/tabs-and-panes/' },
+  { title: 'Workspaces', body: 'Save a set of tabs under a name and open it again later.', href: '/docs/workspaces/' },
+  { title: 'SSH hosts', body: 'Your ~/.ssh/config hosts are in the menu. EmberTerm runs your own ssh and never handles a password or key.', href: '/docs/ssh/' },
+  { title: 'Tidy tabs', body: 'Drag, duplicate and rename. Closing one with a program running asks first.', href: '/docs/tabs-and-panes/#tabs' },
 ];
 
-const words = ['Git Bash', 'WSL', 'PowerShell', 'cmd', 'session restore', 'split panes', 'command palette', 'Markdown preview', 'VS Code themes', 'no telemetry', 'MIT licensed'];
-// Doubled so the -50% translate loops without a visible jump.
-export const ticker = [...words, ...words];
+export const output: Feature[] = [
+  { title: 'Tells you when it needs you', body: 'A badge on the tab, a ring around the pane, and a desktop notification while the window is in the background.', href: '/docs/notifications/' },
+  { title: 'Finds your commands again', body: 'Jump from prompt to prompt. A red bar marks each command that failed (not in cmd).', href: '/docs/output/' },
+  { title: 'Markdown preview', body: 'Ctrl+click a .md name to read the file beside the terminal. It reloads when the file changes.', href: '/docs/markdown-preview/' },
+  { title: 'Copy for an AI assistant', body: 'The last command and its output as text, with secrets masked.', href: '/docs/output/#copy-the-last-command' },
+];
+
+export const safe: Feature[] = [
+  { title: 'Fast under load', body: 'WebGL rendering, and heavy output is batched so a flood does not freeze the window.' },
+  { title: 'Safe defaults', body: 'Programs cannot set your clipboard unless you allow it. No account, no telemetry.', href: '/docs/privacy-and-security/' },
+  { title: 'Updates that ask first', body: 'See what changed in every release since yours. Nothing installs until you click Install.', href: '/docs/install/#updates' },
+  { title: 'Hard to break', body: 'A broken config, profile or session file is moved aside with a message and never blocks startup.', href: '/docs/troubleshooting/' },
+];
+
+export const shortcuts: [string[], string][] = [
+  [['Ctrl+Shift+P'], 'Command palette'],
+  [['Ctrl+Shift+T'], 'New tab'],
+  [['Ctrl+Shift+\\', 'Ctrl+Shift+-'], 'Split side by side, or stacked'],
+  [['Ctrl+Alt+arrows'], 'Move between panes'],
+  [['Ctrl+Shift+W'], 'Close the pane, or the tab with its last pane'],
+  [['Ctrl+Shift+Up', 'Ctrl+Shift+Down'], 'Previous or next command'],
+  [['Ctrl+Shift+A'], 'Go to the pane that needs you'],
+  [['Ctrl+Shift+E'], 'Copy the last command and its output'],
+];
 
 export interface Theme {
   name: string;
@@ -43,11 +66,3 @@ export const themes: Theme[] = [
   { name: 'Newsprint', bg: '#eceae4', fg: '#1f1e1b', red: '#b3261e', green: '#2f6130', yellow: '#775100', blue: '#1f4e8c', magenta: '#7a3480', cyan: '#14605f' },
   { name: 'High Contrast', bg: '#000000', fg: '#ffffff', red: '#ff8080', green: '#5cff5c', yellow: '#ffd400', blue: '#8abaff', magenta: '#ff9cff', cyan: '#4dffff' },
 ];
-
-// Deterministic so server and client agree and there is no layout shift.
-export const sparks = Array.from({ length: 16 }, (_, i) => ({
-  left: `${((i * 37 + 11) % 96) + 2}%`,
-  size: `${3 + ((i * 5) % 5)}px`,
-  dur: `${7 + ((i * 3) % 7)}s`,
-  delay: `-${((i * 1.7) % 9).toFixed(1)}s`,
-}));

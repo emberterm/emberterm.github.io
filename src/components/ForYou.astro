@@ -1,0 +1,26 @@
+---
+import { forYou } from '../lib/content';
+---
+<section class="wrap section">
+  <h2 class="h2">EmberTerm is for you if you are...</h2>
+  <ul data-hop>
+    {forYou.map(([emoji, text], i) => <li style={`--i:${i}`}><span aria-hidden="true">{emoji}</span>{text}</li>)}
+  </ul>
+</section>
+<script>
+  // The emoji hop once, one after the other, when the list comes into view.
+  const list = document.querySelector('[data-hop]')!;
+  new IntersectionObserver(([entry], seen) => {
+    if (!entry.isIntersecting) return;
+    list.classList.add('hop');
+    seen.disconnect();
+  }, { threshold: 0.3 }).observe(list);
+</script>
+<style>
+  ul { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 22px 48px; }
+  li { display: flex; gap: 16px; font-size: 18px; line-height: 1.5; }
+  span { font-size: 30px; line-height: 1; transition: transform 0.2s; }
+  li:hover span { transform: rotate(-10deg) scale(1.15); }
+  .hop span { animation: hop 0.5s calc(var(--i) * 90ms) ease-out; }
+  @keyframes hop { 35% { transform: translateY(-12px) rotate(-8deg); } 70% { transform: translateY(2px); } }
+</style>

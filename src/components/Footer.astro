@@ -2,23 +2,24 @@
 import Mark from './Mark.astro';
 import { REPO_URL } from '../release';
 const links = [
-  ['Theming', 'blob/main/docs/theming.md'],
-  ['Architecture', 'blob/main/CLAUDE.md'],
-  ['Changelog', 'blob/main/CHANGELOG.md'],
-  ['Security', 'blob/main/SECURITY.md'],
-  ['Releases', 'releases'],
+  ['Docs', '/docs/'],
+  ['Changelog', `${REPO_URL}/blob/main/CHANGELOG.md`],
+  ['Releases', `${REPO_URL}/releases`],
+  ['Contributing', `${REPO_URL}/blob/main/CONTRIBUTING.md`],
+  ['Security', `${REPO_URL}/blob/main/SECURITY.md`],
+  ['License', `${REPO_URL}/blob/main/LICENSE`],
 ];
 ---
 <footer>
-  <div class="brand"><Mark size={20} flat /><span>EmberTerm · MIT License</span></div>
+  <p><Mark size={22} flat />EmberTerm is free and open source under the MIT License.</p>
   <nav aria-label="Project links">
-    {links.map(([label, path]) => <a href={`${REPO_URL}/${path}`}>{label}</a>)}
+    {links.map(([label, href]) => <a href={href}>{label}</a>)}
   </nav>
 </footer>
 <style>
-  footer { position: relative; max-width: var(--max); margin: 0 auto; padding: 72px 24px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; font-size: 14px; color: var(--dim); }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
-  nav a { color: var(--muted); display: inline-flex; align-items: center; min-height: 44px; }
-  nav a:hover { color: var(--accent-hover); }
+  footer { width: min(100% - 48px, var(--max) - 48px); margin: 96px auto 0; padding: 24px 0 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; font-size: 15px; color: var(--muted); }
+  p { display: flex; align-items: center; gap: 10px; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+  a:hover { color: var(--text); text-decoration: underline; }
 </style>

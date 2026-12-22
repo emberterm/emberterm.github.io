@@ -1,7 +1,7 @@
 # emberterm-web
 
-Landing page for [EmberTerm](https://github.com/emberterm/emberterm), an open source terminal for Windows and macOS.
-Live at https://emberterm.github.io.
+Landing page and docs for [EmberTerm](https://github.com/emberterm/emberterm), an open source terminal for Windows and macOS.
+Live at https://emberterm.github.io, docs at https://emberterm.github.io/docs/.
 
 Static [Astro](https://astro.build) site. No analytics or trackers; the only external request from the page is Google Fonts.
 
@@ -42,11 +42,15 @@ Setup, once: Settings → Pages → Source: GitHub Actions. The dispatch needs t
 
 ```
 src/release.ts        version, download URLs, sizes
-src/lib/content.ts    copy, themes, ember sparks
-src/lib/demo.ts       typing-terminal state machine
-src/components/       one component per section
-src/styles/global.css design tokens, buttons, keyframes
+src/lib/content.ts    landing page copy, demo tabs, themes
+src/lib/docs.ts       docs pages in order: sidebar, previous and next
+src/pages/docs/       one Markdown file per docs page
+src/layouts/          Base (every page) and Docs (sidebar, "On this page", copy buttons)
+src/components/       landing page sections, nav, footer
+src/styles/           global.css (tokens, buttons) and docs.css
 ```
 
-Animations respect `prefers-reduced-motion`: the typing terminal shows a static finished frame and the theme
-switcher stops auto-cycling.
+To add a docs page, create `src/pages/docs/<name>.md` with the same frontmatter as its neighbors and add it to
+`src/lib/docs.ts`. Take every fact from the emberterm repo.
+
+The site follows the system's light or dark mode. Animations respect `prefers-reduced-motion`.

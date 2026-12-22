@@ -1,0 +1,74 @@
+---
+import type { MarkdownLayoutProps } from 'astro';
+import Base from './Base.astro';
+import Nav from '../components/Nav.astro';
+import DocsNav from '../components/DocsNav.astro';
+import Footer from '../components/Footer.astro';
+import { pages } from '../lib/docs';
+import '../styles/docs.css';
+
+type Props = MarkdownLayoutProps<{ description: string }>;
+const { frontmatter, headings } = Astro.props;
+
+const href = Astro.url.pathname.replace(/\/?$/, '/');
+const at = pages.findIndex((p) => p.href === href);
+if (at < 0) throw new Error(`${href} is not in src/lib/docs.ts`);
+const page = pages[at];
+const [prev, next] = [pages[at - 1], pages[at + 1]];
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={`${page.title} | EmberTerm docs`} description={frontmatter.description}>
+  <Nav docs />
+  <div class="docs-grid">
+    <div class="side"><DocsNav current={href} /></div>
+    <details class="menu">
+      <summary>All docs pages</summary>
+      <DocsNav current={href} />
+    </details>
+    <main id="main" class="doc">
+      <h1>{page.title}</h1>
+      <slot />
+      <nav class="turn" aria-label="Previous and next page">
+        {prev && <a rel="prev" href={prev.href}><span>Previous</span>{prev.title}</a>}
+        {next && <a rel="next" href={next.href}><span>Next</span>{next.title}</a>}
+      </nav>
+    </main>
+    {toc.length > 1 && (
+      <nav class="toc" aria-labelledby="toc-title">
+        <p id="toc-title">On this page</p>
+        <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+    )}
+  </div>
+  <Footer />
+</Base>
+<script>
+  // Copy buttons on code blocks.
+  document.querySelectorAll<HTMLPreElement>('.doc pre').forEach((pre) => {
+    const text = (pre.textContent ?? '').trimEnd();
+    const box = document.createElement('div');
+    box.className = 'code';
+    pre.replaceWith(box);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      const ok = await navigator.clipboard.writeText(text).then(() => true, () => false);
+      button.textContent = ok ? 'Copied' : 'Could not copy';
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+    box.append(pre, button);
+  });
+
+  // Marks the section being read: the last heading above the upper third of the window.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+  const mark = () => {
+    const at = heads.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight / 3);
+    links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  if (links.length) {
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+</script>

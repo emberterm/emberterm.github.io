@@ -1,0 +1,216 @@
+---
+// A small EmberTerm to play with: close it and it becomes a coal, open it and the tabs are back.
+// Like the app, a reopened pane is a new shell in the same folder with its last commands one Up away.
+import Mark from './Mark.astro';
+
+type Line = [kind: 'cmd' | 'out' | 'ok' | 'bad' | 'ask', text: string];
+interface Pane { dir: string; last: string; lines: Line[] }
+interface Tab { name: string; shell: string; needsYou?: boolean; panes: Pane[] }
+
+const tabs: Tab[] = [
+  {
+    name: 'payments-api', shell: 'Git Bash',
+    panes: [
+      { dir: '/d/projects/payments-api', last: 'pnpm dev', lines: [['cmd', 'pnpm dev'], ['ok', 'ready on http://localhost:8080'], ['out', 'GET  /invoices  200'], ['out', 'POST /webhooks  201']] },
+      { dir: '/d/projects/payments-api', last: 'pnpm test', lines: [['cmd', 'git status -sb'], ['out', '## main'], ['bad', 'pnpm tset'], ['out', 'command not found'], ['cmd', 'pnpm test'], ['ok', '42 passed']] },
+      { dir: '/d/projects/payments-api/logs', last: 'tail -f app.log', lines: [['cmd', 'tail -f app.log'], ['out', 'webhook delivered']] },
+    ],
+  },
+  {
+    name: 'docs', shell: 'WSL', needsYou: true,
+    panes: [{ dir: '~/work/docs', last: 'ls guides', lines: [['cmd', 'your-ai-tool'], ['out', 'I rewrote the quick start.'], ['ask', 'Save changes to README.md? (y/n)']] }],
+  },
+  {
+    name: 'notes', shell: 'PowerShell',
+    panes: [
+      { dir: 'D:\\notes', last: 'Get-ChildItem', lines: [['cmd', 'Get-ChildItem'], ['out', 'ideas.md   todo.md']] },
+      { dir: 'D:\\notes', last: 'cat todo.md', lines: [['cmd', 'cat todo.md'], ['out', '- water the plants'], ['out', '- close fewer tabs']] },
+    ],
+  },
+];
+
+// Opening: each pane types its own commands, one pane shortly after the other. Seconds from page load.
+const typed = (kind: Line[0]) => kind === 'cmd' || kind === 'bad';
+const startOf = (lines: Line[], pane: number, line: number) =>
+  lines.slice(0, line).reduce((t, [kind, text]) => t + (typed(kind) ? text.length * 0.03 + 0.2 : 0.12), 0.4 + pane * 0.4);
+const embers = [[6, 0.1], [17, 0.9], [27, 0.4], [38, 1.3], [46, 0], [57, 0.7], [66, 1.5], [75, 0.3], [86, 1.1], [94, 0.5]];
+---
+<div class="demo" id="demo">
+  <div class="stage">
+    <div class="embers" data-embers aria-hidden="true">
+      {embers.map(([x, wait]) => <i style={`left:${x}%;animation-delay:${wait}s`}></i>)}
+    </div>
+    <div class="win intro" data-win role="group" aria-label="A small EmberTerm to try">
+      <div class="top">
+        <Mark size={20} flat />
+        <div class="tabs" role="tablist" aria-label="Tabs">
+          {tabs.map((t, i) => (
+            <button type="button" role="tab" id={`demo-tab-${i}`} aria-controls={`demo-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+              {t.name}{t.needsYou && <span class="badge" data-badge>needs you</span>}
+            </button>
+          ))}
+        </div>
+        <button type="button" class="x" data-close hidden aria-label="Close this EmberTerm">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      {tabs.map((t, i) => (
+        <div class={`panes n${t.panes.length}`} role="tabpanel" id={`demo-panel-${i}`} aria-labelledby={`demo-tab-${i}`} hidden={i !== 0}>
+          {t.panes.map((p, j) => (
+            <div class:list={['pane', { on: j === 0 }]}>
+              <div class="live">
+                {p.lines.map(([kind, text], k) => (
+                  <div class={kind} style={`--at:${startOf(p.lines, j, k).toFixed(2)}s`}>
+                    {typed(kind) ? <><span class="ps">$ </span><span class="type" style={`--n:${text.length}`}>{text}</span></> : text}
+                  </div>
+                ))}
+              </div>
+              <div class="back">
+                <div class="dir">{p.dir}</div>
+                <div><span class="ps">$ </span><span class="cur"></span></div>
+                <div class="up">Up: {p.last}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+      <div class="status" aria-hidden="true">
+        {tabs.map((t, i) => <span data-status hidden={i !== 0}>{t.shell}</span>)}
+        <span>Ctrl+Shift+P</span>
+      </div>
+    </div>
+    <div class="closed" data-closed hidden>
+      <button type="button" data-open>
+        <span class="coal"><Mark size={112} /><i></i><i></i><i></i><i></i></span>
+        <span>Open EmberTerm again</span>
+      </button>
+    </div>
+  </div>
+  <p class="say" data-say role="status">Go on, close it with the ✕. It remembers.</p>
+</div>
+<script>
+  const root = document.getElementById('demo')!;
+  const find = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const win = find('[data-win]');
+  const closed = find('[data-closed]');
+  const close = find<HTMLButtonElement>('[data-close]');
+  const open = find<HTMLButtonElement>('[data-open]');
+  const say = find('[data-say]');
+  const embers = find('[data-embers]');
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const panels = root.querySelectorAll<HTMLElement>('[role=tabpanel]');
+  const shells = root.querySelectorAll<HTMLElement>('[data-status]');
+
+  function select(i: number) {
+    win.classList.remove('intro'); // or a tab would type itself again each time it is shown
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+    panels.forEach((p, j) => (p.hidden = i !== j));
+    shells.forEach((s, j) => (s.hidden = i !== j));
+    tabs[i].querySelector('[data-badge]')?.remove(); // looking at the tab clears it, as in the app
+  }
+
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      const next = (i + step + tabs.length) % tabs.length;
+      select(next);
+      tabs[next].focus();
+    });
+  });
+
+  close.hidden = false;
+  close.addEventListener('click', () => {
+    win.classList.remove('intro');
+    win.classList.add('gone');
+    embers.hidden = true;
+    win.inert = true;
+    closed.hidden = false;
+    open.focus({ preventScroll: true });
+    say.textContent = 'Closed. Your tabs are kept warm.';
+  });
+  open.addEventListener('click', () => {
+    root.querySelectorAll('[data-badge]').forEach((b) => b.remove());
+    win.classList.add('restored');
+    win.classList.remove('gone');
+    embers.hidden = false; // showing them again starts them again
+    win.inert = false;
+    closed.hidden = true;
+    tabs.find((t) => t.tabIndex === 0)?.focus({ preventScroll: true });
+    say.textContent = 'Same tab, same panes, same folders. Press Up for your last commands.';
+  });
+</script>
+<style>
+  .stage { display: grid; }
+  .stage > * { grid-area: 1 / 1; min-width: 0; }
+  [hidden] { display: none !important; }
+  .win { background: var(--t-bg); color: var(--t-fg); border: 1px solid var(--t-line); border-radius: 12px; overflow: hidden; text-align: left; font: 14px/1.7 var(--font-mono); box-shadow: 0 24px 60px -28px rgb(80 30 5 / 0.55); transition: transform 0.35s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.3s; }
+  .win.gone { transform: scale(0.08); opacity: 0; }
+  .top { display: flex; align-items: center; gap: 12px; padding-left: 14px; background: var(--t-deep); border-bottom: 1px solid var(--t-line); --coal: #ff6b35; }
+  .tabs { display: flex; flex: 1; min-width: 0; }
+  .tabs button { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 0; border-top: 2px solid transparent; background: none; color: var(--t-dim); font: 500 14px var(--font-ui); white-space: nowrap; cursor: pointer; }
+  .tabs button:hover { color: var(--t-fg); }
+  .tabs button[aria-selected='true'] { background: var(--t-bg); color: var(--t-fg); border-top-color: var(--accent); }
+  .tabs :focus-visible, .x:focus-visible { outline-offset: -4px; outline-color: var(--accent); }
+  .badge { padding: 1px 9px; border: 1px solid var(--t-yellow); border-radius: 99px; color: var(--t-yellow); font-size: 12px; }
+  .x { display: grid; place-items: center; width: 52px; height: 46px; border: 0; background: none; color: var(--t-fg); cursor: pointer; }
+  .x:hover { background: #c42b1c; color: #fff; }
+  .panes { display: grid; height: 280px; gap: 1px; background: var(--t-line); }
+  .n2 { grid-template-columns: 1fr 1fr; }
+  .n3 { grid-template: 3fr 2fr / 1fr 1fr; }
+  .n3 .pane:first-child { grid-row: span 2; }
+  .pane { padding: 10px 14px; background: var(--t-bg); overflow: hidden; border-top: 2px solid transparent; overflow-wrap: anywhere; }
+  .panes:not(.n1) .pane.on { border-top-color: var(--accent); }
+  .ps { color: var(--t-dim); }
+  .out { color: var(--t-dim); }
+  .ok, .dir { color: var(--t-green); }
+  .ask { color: var(--t-yellow); }
+  .bad { margin-left: -8px; padding-left: 5px; border-left: 3px solid var(--t-red); }
+  .back, .restored .live { display: none; }
+  .restored .back { display: block; }
+  .up { color: var(--t-dim); }
+  .cur { display: inline-block; width: 0.6em; height: 1.15em; background: var(--accent); vertical-align: text-bottom; }
+  .status { display: flex; justify-content: space-between; padding: 6px 14px; background: var(--t-deep); border-top: 1px solid var(--t-line); color: var(--t-dim); font: 13px var(--font-ui); }
+  .closed { display: grid; place-items: center; }
+  .closed button { display: grid; justify-items: center; gap: 20px; padding: 24px; border: 0; background: none; color: var(--text); font: 600 18px var(--font-ui); cursor: pointer; border-radius: 16px; }
+  .coal { position: relative; animation: arrive 0.4s 0.1s both; filter: drop-shadow(0 0 28px rgb(255 107 53 / 0.55)); transition: scale 0.2s; }
+  button:hover .coal { scale: 1.06; }
+  .coal i { position: absolute; bottom: 70%; left: 30%; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; animation: spark 2.4s 0.4s ease-out infinite; }
+  .coal i:nth-of-type(2) { left: 58%; animation-delay: 1s; }
+  .coal i:nth-of-type(3) { left: 44%; animation-delay: 1.7s; width: 4px; height: 4px; }
+  .coal i:nth-of-type(4) { left: 72%; animation-delay: 2.2s; width: 4px; height: 4px; }
+  .embers { position: relative; z-index: -1; pointer-events: none; }
+  .embers i { position: absolute; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; animation: rise 2.6s ease-out; }
+  .embers i:nth-child(3n) { width: 4px; height: 4px; }
+  .embers i:nth-child(even) { --drift: -22px; }
+  .intro .live > div { animation: appear 0.01s var(--at) both; }
+  .intro .type { animation: type calc(var(--n) * 30ms) steps(var(--n)) var(--at) both; }
+  .type { display: inline-block; }
+  .intro .badge { animation: pop 0.45s 2.8s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  .restored .back > div { animation: appear 0.2s 0.25s both; }
+  .restored .back > div:nth-child(2) { animation-delay: 0.4s; }
+  .restored .back > div:nth-child(3) { animation-delay: 0.55s; }
+  .restored .cur { animation: blink 1s 0.8s steps(1) 4; }
+  @keyframes rise { 15% { opacity: 0.9; } to { transform: translate(var(--drift, 18px), -170px) scale(0.3); opacity: 0; } }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes pop { from { transform: scale(0); } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes arrive { from { transform: scale(0.3); opacity: 0; } }
+  @keyframes spark { 15% { opacity: 1; } to { transform: translate(14px, -110px) scale(0.3); opacity: 0; } }
+  .say { margin-top: 16px; color: var(--muted); min-height: 1.6em; }
+  @media (max-width: 640px) {
+    .win { font-size: 12.5px; }
+    .top { padding-left: 0; }
+    .top > :global(svg) { display: none; }
+    .tabs button { padding: 0 9px; font-size: 13px; gap: 5px; }
+    .badge { padding: 0 6px; font-size: 11px; }
+    .x { width: 44px; }
+    .panes { height: 310px; }
+    .n2, .n3 { grid-template: 1fr 1fr / 1fr; }
+    .n3 .pane:first-child { grid-row: auto; }
+    .n3 .pane:last-child { display: none; }
+    .say { min-height: 3.2em; }
+  }
+</style>

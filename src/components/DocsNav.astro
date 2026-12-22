@@ -1,0 +1,24 @@
+---
+import { groups } from '../lib/docs';
+interface Props { current: string }
+const { current } = Astro.props;
+---
+<nav aria-label="Docs">
+  {groups.map((g) => (
+    <>
+      <p>{g.name}</p>
+      <ul>
+        {g.pages.map((p) => <li><a href={p.href} aria-current={p.href === current ? 'page' : undefined}>{p.title}</a></li>)}
+      </ul>
+    </>
+  ))}
+</nav>
+<style>
+  p { margin: 22px 0 6px; padding-left: 12px; font: 600 16px var(--font-head); }
+  p:first-child { margin-top: 0; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  a { display: flex; align-items: center; min-height: 38px; padding: 4px 12px; border-radius: 8px; color: var(--muted); font-size: 16px; text-decoration: none; }
+  a:hover { background: var(--surface); color: var(--text); }
+  a[aria-current] { background: var(--tint); color: var(--text); font-weight: 600; }
+  @media (max-width: 900px) { a { min-height: 44px; } }
+</style>

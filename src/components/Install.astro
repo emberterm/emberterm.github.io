@@ -1,56 +1,35 @@
 ---
-import { WIN_URL, MSI_URL, MAC_URL } from '../release';
+import { WIN_URL, MSI_URL, MAC_URL, VERSION } from '../release';
 ---
-<section id="install" class="wrap">
-  <div class="rv">
-    <p class="eyebrow">INSTALL</p>
-    <h2 class="h2 title">Download, run, done. Updates happen inside the app.</h2>
-  </div>
-  <div class="rv grid" style="--col:340px">
-    <div class="card pad">
+<section id="install" class="wrap section">
+  <h2 class="h2">Install</h2>
+  <p class="lead">You download version {VERSION} once. After that, updates come from inside the app.</p>
+  <div class="os">
+    <div>
       <h3>Windows</h3>
-      <p>Windows is the primary target. WebView2 is preinstalled on Windows 11.</p>
-      <p>Builds are not code-signed, so SmartScreen may ask you to confirm the first run.</p>
-      <div class="acts">
-        <a class="btn btn-p btn-md" href={WIN_URL}>Download .exe</a>
-        <a class="btn btn-s btn-md" href={MSI_URL}>.msi</a>
-      </div>
+      <p>Run the installer. If SmartScreen warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
+      <div class="acts"><a class="btn btn-p" href={WIN_URL}>Download .exe</a><a class="btn" href={MSI_URL}>.msi</a></div>
     </div>
-    <div class="card pad">
+    <div>
       <h3>macOS</h3>
-      <p>A universal build that runs on Apple silicon and Intel.</p>
-      <p>The app is not notarized, so macOS blocks the first launch, once. Try to open it, then go to System Settings, Privacy &amp; Security, scroll to Security and click Open Anyway.</p>
-      <p>On macOS 15 and later, right-click and Open no longer works. In a terminal, <code>xattr -dr com.apple.quarantine /Applications/EmberTerm.app</code> clears the block too.</p>
-      <div class="acts">
-        <a class="btn btn-p btn-md" href={MAC_URL}>Download .dmg</a>
-      </div>
-    </div>
-    <div class="card pad src">
-      <h3>From source</h3>
-      <p>Needs Rust 1.85+, Node.js 22+ and pnpm 9+.</p>
-      <pre>git clone https://github.com/emberterm/emberterm
-cd emberterm
-pnpm install
-pnpm dev</pre>
+      <p>For Apple silicon and Intel, macOS 12 or later. Drag EmberTerm to Applications and open it. macOS blocks it once: allow it in <b>System Settings → Privacy &amp; Security → Open Anyway</b>.</p>
+      <div class="acts"><a class="btn btn-p" href={MAC_URL}>Download .dmg</a></div>
     </div>
   </div>
-  <div class="rv policy" id="code-signing">
-    <h3>Code signing</h3>
-    <p>Windows installers are not code-signed, so SmartScreen may warn on first run. macOS builds are ad-hoc signed and not notarized, because notarization needs a paid Apple Developer Program membership.</p>
-    <p>Updates are checked against the project's own signing key, whatever the operating system says about the installer.</p>
-    <p>Privacy: EmberTerm has no telemetry and sends nothing about you. Check for updates asks GitHub for the latest release and its notes; links open only when you click them.</p>
+  <div class="why" id="code-signing">
+    <h3>Why does my system warn me?</h3>
+    <p>The Windows installers are not code-signed yet, and the macOS builds are not notarized, because that needs a paid Apple Developer Program membership. Updates are checked against the project's own signing key. The <a href="/docs/install/">install guide</a> goes through the first launch step by step.</p>
+    <p>There is no Linux build yet. You can follow <a href="https://github.com/emberterm/emberterm/issues/40">the Linux issue</a>.</p>
   </div>
 </section>
 <style>
-  .title { margin-bottom: 48px; }
-  .card { border-color: var(--border); border-radius: 14px; }
-  .pad { padding: 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .src { background: var(--bg-deep); }
-  h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-  p { font-size: 15px; color: var(--muted); }
-  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 8px; }
-  code { font-family: var(--font-mono); font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
-  .policy { margin-top: 48px; max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
-  .policy h3 { font-size: 20px; }
-  pre { margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.7; color: var(--text); background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px; overflow-x: auto; }
+  .os { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px; margin-top: 28px; }
+  .os > div { display: flex; flex-direction: column; gap: 10px; padding: 26px; border-radius: 14px; background: var(--surface); }
+  h3 { font-size: 24px; }
+  p { color: var(--muted); }
+  b { color: var(--text); font-weight: 600; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
+  .why { max-width: 68ch; margin-top: 32px; }
+  .why h3 { font-size: 20px; }
+  .why p { margin-top: 8px; }
 </style>

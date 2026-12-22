@@ -1,9 +1,9 @@
 # EmberTerm website
 
-Static landing page for https://github.com/emberterm/emberterm (open source Windows terminal; macOS builds too).
+Static landing page and docs (`/docs/`) for https://github.com/emberterm/emberterm (open source Windows terminal; macOS builds too).
 Live at https://emberterm.github.io (GitHub Pages; this repo is `emberterm/emberterm.github.io`).
 
-Stack: Astro 7, static output, TypeScript, pnpm. Two small vanilla scripts for the live demos; no UI framework.
+Stack: Astro 7, static output, TypeScript, pnpm. Small vanilla scripts for the demo, the theme picker and the docs; no UI framework.
 
 ## Commands
 - `pnpm dev` · `pnpm build` · `pnpm check` (astro check; must be 0 errors before committing)
@@ -14,15 +14,20 @@ Stack: Astro 7, static output, TypeScript, pnpm. Two small vanilla scripts for t
 - `src/release.ts`: single source of truth for the version. Fetches the latest GitHub release at build time, derives
   all download URLs and installer sizes, fails the build if an expected asset is missing, falls back to a pinned
   version only when the API is unreachable. Never import it from a client `<script>`.
-- `src/lib/content.ts`: copy, themes (from the app's real theme files) and ember sparks. Copy is final.
-- `src/lib/demo.ts`: typing-terminal state machine, pure `(tick) -> frame`; rendered statically at build time and
-  replayed by the client script in `Shells.astro`.
-- `src/components/`: one component per page section. `src/styles/global.css`: tokens, buttons, keyframes.
+- `src/lib/content.ts`: landing page copy, the demo's tabs, and themes (from the app's real theme files). Follows the
+  emberterm README; update both together.
+- `src/lib/docs.ts`: docs pages in order. The sidebar and the previous/next links come from it, so a new
+  `src/pages/docs/*.md` page must be added here too.
+- `src/layouts/Docs.astro`: sidebar (a `<details>` menu on a phone), "On this page", copy buttons. Styles in
+  `src/styles/docs.css`.
+- `src/components/`: landing page sections. `Demo.astro` is the interactive terminal in the hero.
+  `src/styles/global.css`: tokens for light and dark, buttons.
+- Docs facts come from the emberterm repo (README, docs, code). Check the code when they disagree.
 
 ## Rules
 - No tracking, no external requests except Google Fonts. Build-time GitHub API calls are fine.
 - Colors and spacing via CSS variables; never invent stats, star counts or testimonials.
-- Honor `prefers-reduced-motion`: no ticking loops, static finished terminal frame.
+- Honor `prefers-reduced-motion`; nothing loops except the coal's sparks while the demo is closed.
 - Keep contrast at 4.5:1+, touch targets 44px, no horizontal scroll from 360px, files under ~300 lines.
 - The build's `GITHUB_TOKEN` (Actions-provided) only raises the API rate limit. Never prefix it `PUBLIC_`.
 - Conventional Commits; branch off `main`; commit and push only when asked.

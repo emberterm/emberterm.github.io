@@ -1,31 +1,49 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Embers from '../components/Embers.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import Marquee from '../components/Marquee.astro';
-import Why from '../components/Why.astro';
+import ForYou from '../components/ForYou.astro';
 import Features from '../components/Features.astro';
-import Shells from '../components/Shells.astro';
 import Themes from '../components/Themes.astro';
-import Hood from '../components/Hood.astro';
 import Install from '../components/Install.astro';
-import OpenSource from '../components/OpenSource.astro';
+import Shortcuts from '../components/Shortcuts.astro';
 import Footer from '../components/Footer.astro';
+import shot from '../assets/screenshot.png';
+import { tabs, output, safe } from '../lib/content';
 ---
-<Base>
-  <Embers />
+<Base
+  title="EmberTerm: a light terminal that brings your tabs back"
+  description="A light terminal for Windows and macOS that brings your tabs back: tabs, panes, folders and your last commands. Open source, no account, no telemetry."
+>
   <Nav />
-  <main>
+  <main id="main">
     <Hero />
-    <Marquee />
-    <Why />
-    <Features />
-    <Shells />
-    <Themes />
-    <Hood />
+    <ForYou />
+    <section id="features" class="wrap section">
+      <h2 class="h2">What it does</h2>
+      <Features title="Tabs and panes" items={tabs} />
+      <Features title="Working in the output" items={output} />
+      <figure>
+        <Image src={shot} alt="EmberTerm with a tab split into three panes, a failed command marked in red, a tab that needs you, and a Markdown file rendered beside the terminal" widths={[640, 1032, 1200]} sizes="(min-width: 1080px) 1032px, calc(100vw - 48px)" format="webp" />
+        <figcaption>The real thing: three panes, a failed command marked in red, a tab that needs you, and a Markdown preview.</figcaption>
+      </figure>
+      <Features title="Looks and settings" items={[
+        { title: 'Your colors', body: 'Dark, light and high contrast, or paste any VS Code theme JSON.', href: '/docs/themes/' },
+        { title: 'Settings you can search', body: 'Font, padding, cursor, scrollback, notifications, profiles and shortcuts.', href: '/docs/settings/' },
+        { title: 'Command palette', body: 'Tabs, profiles, SSH hosts, workspaces, splits and themes in one place.', href: '/docs/first-steps/#the-command-palette' },
+        { title: 'Status bar', body: 'Shell, folder, git branch and changes, size and clock.' },
+      ]} />
+      <Themes />
+      <Features title="Light and safe" items={safe} />
+    </section>
     <Install />
-    <OpenSource />
+    <Shortcuts />
   </main>
   <Footer />
 </Base>
+<style>
+  figure { margin: 40px 0 0; }
+  figure :global(img) { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+  figcaption { margin-top: 12px; color: var(--muted); font-size: 15px; }
+</style>
