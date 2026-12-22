@@ -1,5 +1,5 @@
 ---
-import Flame from './Flame.astro';
+import Mark from './Mark.astro';
 import { REPO_URL } from '../release';
 const links = [
   ['Theming', 'blob/main/docs/theming.md'],
@@ -10,7 +10,7 @@ const links = [
 ];
 ---
 <footer>
-  <div class="brand"><Flame width={16} height={20} /><span>EmberTerm · MIT License</span></div>
+  <div class="brand"><Mark size={20} flat /><span>EmberTerm · MIT License</span></div>
   <nav aria-label="Project links">
     {links.map(([label, path]) => <a href={`${REPO_URL}/${path}`}>{label}</a>)}
   </nav>
